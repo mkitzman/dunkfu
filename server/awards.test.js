@@ -234,3 +234,11 @@ test('night page: an empty slot goes to the Player of the Night\'s next award (F
   ]
   assert.deepEqual(cards(lines).map(c => [c.award, c.id]), [['bricklayer', 2], ['stl', 1]])
 })
+
+test('Ball Hog: an efficient high-volume night is not hogging (Murray 36 on 12-20 vs 4-16)', () => {
+  const lines = [
+    line(1, { ...SOLID, min: 35, pts: 36, fgm: 12, fga: 20, tpm: 3, ftm: 9, fta: 10, ast: 1 }), // 74% TS
+    line(2, { ...SOLID, pts: 10, fgm: 4, fga: 16, ftm: 2, fta: 2, ast: 1 }), // 30% TS
+  ]
+  assert.equal(computeAwards([{ date: '2026-11-09', lines }])['2026-11-09'].night.ballHog?.id, 2)
+})

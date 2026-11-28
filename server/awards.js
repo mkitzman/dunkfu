@@ -22,7 +22,8 @@
 // Bricklayer: most missed shots, (FGA - FGM) + (FTA - FTM) (threes are inside
 //   FGA), among players under 50% True Shooting (TS%, shown on the card), so a
 //   star scoring efficiently on high volume never wins; ties go to the lower TS%.
-// Ball Hog: most shots among players with 15+ FGA and at most 1 assist.
+// Ball Hog: most shots among players with 15+ FGA, at most 1 assist and
+//   under 50% TS: lots of shots, little to show for them.
 //
 // Threshold awards (everyone who qualifies earns the badge, see earned()):
 // Ball Hawk 5+ STL, Rim Protector 5+ BLK, Rainmaker 9+ 3PM, Good Day a
@@ -40,7 +41,7 @@
 
 import { ageOn } from './youngGuns.js'
 
-export const VERSION = 20 // 20: night page backfills empty slots
+export const VERSION = 21 // 21: Ball Hog needs under 50% TS
 
 const MIN_MINUTES = 20
 const MIN_PRIOR_GAMES = 3
@@ -154,7 +155,7 @@ function bricklayer(rows) {
 }
 
 function ballHog(rows) {
-  const r = rows.filter(r => r.p.fga >= BALL_HOG_FGA && r.p.ast <= BALL_HOG_MAX_AST)
+  const r = rows.filter(r => r.p.fga >= BALL_HOG_FGA && r.p.ast <= BALL_HOG_MAX_AST && trueShooting(r.p) < BRICKLAYER_MAX_TS)
     .reduce((a, b) => (!a || b.p.fga * 100 + misses(b.p) > a.p.fga * 100 + misses(a.p) ? b : a), null)
   return r && entry(r, null)
 }
