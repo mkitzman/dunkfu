@@ -40,7 +40,7 @@
 
 import { ageOn } from './youngGuns.js'
 
-export const VERSION = 19 // 19: game page cards list every winner in the game
+export const VERSION = 20 // 20: night page backfills empty slots
 
 const MIN_MINUTES = 20
 const MIN_PRIOR_GAMES = 3
@@ -190,7 +190,8 @@ export function earned(p, len, date) {
 }
 
 // Featured award cards: slots of awards, rarest first; a slot shows the first
-// award with an eligible winner. Double Double is never featured on the night page.
+// award with an eligible winner; empty slots are backfilled (see featured).
+// Double Double is never featured on the night page.
 const SLOTS = [
   ['rain', 'sun', 'blk', 'stl'],
   ['cmp', 'yng', 'breakout'],
@@ -242,6 +243,27 @@ function featured(rows, len, relative, skip, game, date, max = 3) {
       cards.push(card)
       for (const e of [card, ...(card.tied ?? [])]) used.add(String(e.id))
       break
+    }
+  }
+  // Night: slots left empty go to the hardest awards not shown yet, first
+  // to players not featured, then to the Player of the Night too (Flagg's
+  // Ball Hawk beats a blank). Never the Dud (skip[1]): he has his own card.
+  // Double Double stays off the night page.
+  if (!game) {
+    for (const relax of [false, true]) {
+      if (relax) {
+        used.clear()
+        for (const e of skip.slice(1)) if (e) used.add(String(e.id))
+        for (const c of cards) for (const e of [c, ...(c.tied ?? [])]) used.add(String(e.id))
+      }
+      for (const award of GAME_ORDER) {
+        if (cards.length === max) break
+        if (award === 'ddb' || cards.some(c => c.award === award)) continue
+        const card = pick(award)
+        if (!card) continue
+        cards.push(card)
+        for (const e of [card, ...(card.tied ?? [])]) used.add(String(e.id))
+      }
     }
   }
   return cards

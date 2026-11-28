@@ -123,14 +123,14 @@ test('Bricklayer skips efficient volume: 41 points on 65.8% TS loses to 5-19', (
   assert.equal(computeAwards([{ date: '2026-11-24', lines }])['2026-11-24'].night.bricklayer.id, 2)
 })
 
-test('featured slots: rarest award first, nobody featured twice', () => {
+test('featured slots: rarest award first, nobody featured twice, empty slot backfilled', () => {
   const lines = [
     line(1, { ...SOLID, pts: 45, fgm: 17 }), // Player of the Night
     line(2, { ...SOLID, pts: 33, fgm: 11, fga: 20, tpm: 9, tpa: 14, blk: 5 }), // Rainmaker beats Rim Protector
     line(3, { ...SOLID, pts: 6, fgm: 2, fga: 17, ast: 1 }), // Bricklayer (also a Ball Hog)
     line(4, { ...SOLID, min: 6, pts: 0, fgm: 0, fga: 0, ftm: 0, fta: 0, oreb: 0, dreb: 0, ast: 0, stl: 0, pf: 0, to: 0 }), // Cardio Day
   ]
-  assert.deepEqual(cards(lines).map(c => [c.award, c.id]), [['rain', 2], ['bricklayer', 3]])
+  assert.deepEqual(cards(lines).map(c => [c.award, c.id]), [['rain', 2], ['bricklayer', 3], ['cardio', 4]])
 })
 
 test('the Dud of the Night is never featured again: Bricklayer goes to the next award', () => {
@@ -225,4 +225,12 @@ test('game page: every player in the game who earned an award is on its card', (
   const lines = [g(1, { ...SOLID, pts: 40, fgm: 15 }), g(2, { ...SOLID, pts: 11, fgm: 4, fga: 8, ftm: 3, reb: 14 }), g(3, { ...SOLID, pts: 12, fgm: 4, fga: 8, reb: 11 })]
   const ddb = computeAwards([{ date: '2026-11-25', lines }])['2026-11-25'].games.y.cards.find(c => c.award === 'ddb')
   assert.deepEqual([ddb.id, ...ddb.tied.map(t => t.id)].sort(), [2, 3])
+})
+
+test('night page: an empty slot goes to the Player of the Night\'s next award (Flagg\'s Ball Hawk)', () => {
+  const lines = [
+    line(1, { ...SOLID, pts: 45, fgm: 17, stl: 6 }), // Player of the Night, and the only Ball Hawk
+    line(2, { ...SOLID, pts: 6, fgm: 2, fga: 17, ast: 1 }), // Bricklayer
+  ]
+  assert.deepEqual(cards(lines).map(c => [c.award, c.id]), [['bricklayer', 2], ['stl', 1]])
 })
